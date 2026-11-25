@@ -12,10 +12,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Identifier;
 import net.pixeldreamstudios.rpgsystems.RPGSystems;
 import net.pixeldreamstudios.rpgsystems.api.PartyChatEvent;
 import net.pixeldreamstudios.rpgsystems.compat.LevelZCompat;
+import net.pixeldreamstudios.rpgsystems.compat.PuffishSkillsCompat;
 import net.pixeldreamstudios.rpgsystems.compat.RpgManaCompat;
 import net.pixeldreamstudios.rpgsystems.compat.TrbAttributesCompat;
 import net.pixeldreamstudios.rpgsystems.config.RPGSystemsConfig;
@@ -37,7 +37,6 @@ import net.pixeldreamstudios.rpgsystems.network.party.PartyStatusEffectsPayloads
 import net.pixeldreamstudios.rpgsystems.network.party.PartyStatusEffectsPayloads.MemberEffects;
 import net.pixeldreamstudios.rpgsystems.network.party.PartyStatusEffectsSync;
 import net.pixeldreamstudios.rpgsystems.party.*;
-import net.puffish.skillsmod.SkillsMod;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -961,7 +960,7 @@ public final class PartyNet {
 
         int lvl = LevelZCompat.getLevel(subject);
         if (lvl < 0) {
-            lvl = computeTotalSkillsLevel(subject);
+            lvl = PuffishSkillsCompat.totalLevel(subject);
         }
 
         if (lvl >= 0) {
@@ -1131,7 +1130,7 @@ public final class PartyNet {
             if (subject != null) {
                 int lvl = LevelZCompat.getLevel(subject);
                 if (lvl < 0) {
-                    lvl = computeTotalSkillsLevel(subject);
+                    lvl = PuffishSkillsCompat.totalLevel(subject);
                 }
 
                 if (lvl >= 0) {
@@ -1173,7 +1172,7 @@ public final class PartyNet {
             if (member != null) {
                 int lvl = LevelZCompat.getLevel(member);
                 if (lvl < 0) {
-                    lvl = computeTotalSkillsLevel(member);
+                    lvl = PuffishSkillsCompat.totalLevel(member);
                 }
 
                 if (lvl >= 0) {
@@ -1218,33 +1217,6 @@ public final class PartyNet {
         ServerPlayNetworking.send(leader, new JoinReqRemoved(partyId, requester));
     }
 
-    private static boolean puffishLoaded() {
-        return FabricLoader.getInstance().isModLoaded("puffish_skills");
-    }
-
-    private static int computeTotalSkillsLevel(ServerPlayerEntity player) {
-        if (!puffishLoaded()) return -1;
-
-        try {
-            SkillsMod skillsMod = SkillsMod.getInstance();
-            if (skillsMod == null) {
-                return -1;
-            }
-
-            Collection<Identifier> cats = skillsMod.getUnlockedCategories(player);
-            int total = 0;
-
-            for (Identifier id : cats) {
-                Optional<Integer> lvlOpt = skillsMod.getCurrentLevel(player, id);
-                total += lvlOpt.orElse(0);
-            }
-
-            return total;
-        } catch (Throwable t) {
-            return -1;
-        }
-    }
-
     /**
      * Generic method to send roster from a PartyInfo (works with any source)
      */
@@ -1279,7 +1251,7 @@ public final class PartyNet {
             if (member != null) {
                 int lvl = LevelZCompat.getLevel(member);
                 if (lvl < 0) {
-                    lvl = computeTotalSkillsLevel(member);
+                    lvl = PuffishSkillsCompat.totalLevel(member);
                 }
 
                 if (lvl >= 0) {

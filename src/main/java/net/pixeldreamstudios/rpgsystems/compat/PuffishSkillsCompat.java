@@ -8,11 +8,16 @@ import net.puffish.skillsmod.api.SkillsAPI;
 
 public final class PuffishSkillsCompat {
     private static final boolean IS_LOADED = FabricLoader.getInstance().isModLoaded("puffish_skills");
+    private static final int LEVEL_UNAVAILABLE = -1;
 
     private PuffishSkillsCompat() {}
 
-    public static boolean isLoaded() {
-        return IS_LOADED;
+    public static int totalLevel(ServerPlayerEntity player) {
+        if (!IS_LOADED) return LEVEL_UNAVAILABLE;
+        return SkillsAPI.streamUnlockedCategories(player)
+                .flatMap(category -> category.getExperience().stream())
+                .mapToInt(experience -> experience.getLevel(player))
+                .sum();
     }
 
     public static boolean categoryUnlocked(ServerPlayerEntity player, Identifier category) {

@@ -39,7 +39,6 @@ import net.pixeldreamstudios.rpgsystems.api.TitleApi;
 import net.pixeldreamstudios.rpgsystems.compat.PuffishSkillsCompat;
 import net.pixeldreamstudios.rpgsystems.compat.RpgDialogueCompat;
 import net.pixeldreamstudios.rpgsystems.network.TitleNet;
-import net.puffish.skillsmod.SkillsMod;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -608,7 +607,7 @@ public final class TitleConditionEvents {
                 }
 
                 if (c.type == Title.Condition.Type.REACH_LEVEL_PUFFERFISH) {
-                    int lvl = computeTotalSkillsLevel(player);
+                    int lvl = PuffishSkillsCompat.totalLevel(player);
                     NbtCompound tag = pt.progress.computeIfAbsent(id.toString(), k -> new NbtCompound());
                     tag.putLong("c" + idx, Math.max(0, lvl));
                     boolean meets = (lvl >= 0) && (lvl >= c.level);
@@ -739,21 +738,6 @@ public final class TitleConditionEvents {
 
     private static boolean isAlreadyUnlocked(TitlesPersistentState.PlayerTitles pt, Identifier titleId) {
         return pt.unlocked.contains(titleId.toString());
-    }
-
-    private static int computeTotalSkillsLevel(ServerPlayerEntity player) {
-        if (!PuffishSkillsCompat.isLoaded()) return -1;
-        try {
-            SkillsMod mod = SkillsMod.getInstance();
-            if (mod == null) return -1;
-            int total = 0;
-            for (Identifier cat : mod.getUnlockedCategories(player)) {
-                total += mod.getCurrentLevel(player, cat).orElse(0);
-            }
-            return total;
-        } catch (Throwable t) {
-            return -1;
-        }
     }
 
     private static List<Map.Entry<Identifier, Title>> snapshotTitleEntries() {

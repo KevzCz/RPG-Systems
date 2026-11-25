@@ -1,8 +1,7 @@
 package net.pixeldreamstudios.rpgsystems.client.party.screen.box;
 
-import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
-import dev.ftb.mods.ftbteams.client.gui.MyTeamScreen;
-import dev.ftb.mods.ftbteams.data.PlayerPermissions;
+import dev.ftb.mods.ftblibrary.ui.CustomClickEvent;
+import dev.ftb.mods.ftbteams.client.FTBTeamsClient;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -285,7 +284,7 @@ public final class PartyInfoBox implements PartyBox {
                         mouseY >= settingsPanelGearY && mouseY < settingsPanelGearY + SETTINGS_GEAR_SIZE) {
 
                     if (FTBTeamsLoader.isEnabled()) {
-                        openFTBTeamsPropertyConfig();
+                        openFTBTeamsScreen();
                     }
                     return true;
                 }
@@ -373,30 +372,10 @@ public final class PartyInfoBox implements PartyBox {
         return false;
     }
 
-    private void openFTBTeamsPropertyConfig() {
-        var mc = MinecraftClient.getInstance();
-        if (mc == null || mc.player == null) return;
-
-        var manager = FTBTeamsAPI.api().getClientManager();
-        if (manager == null) return;
-
-        var team = manager.selfTeam();
-        if (team == null) return;
-
-        var properties = team.getProperties();
-        var playerRank = team.getRankForPlayer(mc.player.getUuid());boolean canModify = playerRank.isNoneOrBetter() || playerRank.isOfficerOrBetter();
-        PlayerPermissions permissions =
-                new PlayerPermissions(
-                        canModify,
-                        canModify,
-                        canModify
-                );
-
-        MyTeamScreen myTeamScreen =
-                new MyTeamScreen(properties, permissions);
-
-        myTeamScreen.openGui();
+    private static void openFTBTeamsScreen() {
+        CustomClickEvent.EVENT.invoker().act(new CustomClickEvent(FTBTeamsClient.OPEN_GUI_ID));
     }
+
     private static void startGearSpin(int dir) {
         gearAnimDir = dir;
         gearAnimStartMs = System.currentTimeMillis();
